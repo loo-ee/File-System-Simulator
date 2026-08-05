@@ -1,11 +1,18 @@
-cmake_minimum_required(VERSION 3.0.0)
-project(TREE VERSION 0.1.0)
+cmake_minimum_required(VERSION 3.10)
+project(FileSystemSimulator VERSION 0.1.0 LANGUAGES CXX)
 
-include(CTest)
-enable_testing()
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(TREE main.cpp)
+set(SOURCES main.cpp)
+set(HEADERS Tree.h globals.h)
 
-set(CPACK_PROJECT_NAME ${PROJECT_NAME})
-set(CPACK_PROJECT_VERSION ${PROJECT_VERSION})
-include(CPack)
+add_executable(tree_simulator ${SOURCES} ${HEADERS})
+
+if(EMSCRIPTEN)
+    set_target_properties(tree_simulator PROPERTIES
+        OUTPUT_NAME "cpp_utility"
+        SUFFIX ".js"
+        LINK_FLAGS "-s WASM=1 -s MODULARIZE=1 -s EXPORT_NAME='CppUtilityModule' -s EXPORTED_RUNTIME_METHODS='[\"ccall\",\"cwrap\"]' -O3"
+    )
+endif()

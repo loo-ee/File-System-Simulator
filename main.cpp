@@ -18,7 +18,11 @@ int main() {
         cout << "<------- FILE SYSTEM SIMULATOR ------->\n";
         action = getAction();
 
+        #ifdef _WIN32
         system("cls");
+        #else
+        cout << "\033[2J\033[H";
+        #endif
 
         switch (action) {
             case '1':
@@ -42,7 +46,7 @@ int main() {
                 break;
 
             case '6':
-                delete[] systemDirectory;
+                delete systemDirectory;
                 systemDirectory = new FileSystem<string>();
                 break;
             

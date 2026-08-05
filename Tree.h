@@ -5,7 +5,27 @@
 #include <vector>
 #include <string>
 #include <cctype>
+#ifdef _WIN32
 #include <conio.h>
+#include <windows.h>
+#else
+#include <termios.h>
+#include <unistd.h>
+inline char _getch() {
+    char ch;
+    struct termios oldt, newt;
+    if (tcgetattr(STDIN_FILENO, &oldt) < 0) {
+        ch = getchar();
+        return ch;
+    }
+    newt = oldt;
+    newt.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+    ch = getchar();
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+    return ch;
+}
+#endif
 
 #include "globals.h"
 
@@ -71,8 +91,11 @@ class FileSystem {
         static TreeNode *previousNode = nullptr;
         static TreeNode *currentParent = nullptr;
         TreeNode *nodePtr = currentParent;
-        int counter = 1;
+        #ifdef _WIN32
         HANDLE chandle = GetStdHandle(STD_OUTPUT_HANDLE);
+        #else
+        void* chandle = nullptr;
+        #endif
 
         if (node == this->root) {
             cout << "\33[2C" << node->nodeName << " (root)\n";
@@ -162,7 +185,11 @@ class FileSystem {
     }
 
     void printPathChoices(TreeNode *nodePtr, int selectedPathChoice) {
+        #ifdef _WIN32
         HANDLE chandle = GetStdHandle(STD_OUTPUT_HANDLE);
+        #else
+        void* chandle = nullptr;
+        #endif
 
         cout << setColor(YELLOW, chandle);
         cout << "\nDirectory: ";
@@ -315,7 +342,11 @@ public:
     }
 
     void print(int mode, string selectedPath) {
+        #ifdef _WIN32
         HANDLE chandle = GetStdHandle(STD_OUTPUT_HANDLE);
+        #else
+        void* chandle = nullptr;
+        #endif
         cout << setColor(RED, chandle);
 
         switch (mode) {
@@ -407,7 +438,11 @@ public:
             is_SelectingPath = true;
 
             while (is_SelectingPath) {
+                #ifdef _WIN32
                 system("cls");
+                #else
+                cout << "\033[2J\033[H";
+                #endif
                 print(1, path);
                 printPathChoices(nodePtr, selectedPathChoice);
 
