@@ -64,6 +64,7 @@ void fs_exec(const char* raw) {
         std::cout << "  pwd                       Print current directory path" << std::endl;
         std::cout << "  tree                      Show System Tree highlighting current directory" << std::endl;
         std::cout << "  ls                        Show System Tree CMD-mode" << std::endl;
+        std::cout << "  cat <file | path>         Print file contents" << std::endl;
         std::cout << "  mkdir <name>              Create folder inside current directory" << std::endl;
         std::cout << "  touch <name> [content]    Create file inside current directory" << std::endl;
         std::cout << "  rm <name | path>          Delete file or folder" << std::endl;
@@ -105,6 +106,23 @@ void fs_exec(const char* raw) {
     if (cmd == "ls") {
         g_fs->print(0, g_cwd);
         std::cout << std::endl;
+        return;
+    }
+
+    if (cmd == "cat") {
+        std::string target;
+        iss >> target;
+        if (target.empty()) {
+            std::cout << "Usage: cat <fileName | /full/path>" << std::endl;
+            return;
+        }
+        std::string full = resolveAnyPath(target);
+        std::string content;
+        if (!g_fs->readFile(full, content)) {
+            std::cout << "[INFO] File not found (or is a directory): " << full << std::endl;
+            return;
+        }
+        std::cout << content << std::endl;
         return;
     }
 

@@ -422,6 +422,13 @@ public:
         return foundNode != nullptr;
     }
 
+    bool readFile(string path, T& outValue) {
+        TreeNode *foundNode = locateNode(this->root, path, true);
+        if (!foundNode || foundNode->type != "file") return false;
+        outValue = foundNode->data;
+        return true;
+    }
+
     void traverseFileSystem() {
         bool isRunning = true;
         bool is_SelectingPath = true;
